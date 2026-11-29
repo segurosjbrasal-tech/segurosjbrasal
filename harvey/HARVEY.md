@@ -28,7 +28,9 @@ Pega esto antes de `</body>` en `index.html`:
 <script src="harvey/harvey.js" defer></script>
 ```
 
-- Cualquier botón de la web puede abrir Harvey en un ramo concreto: `<a href="#harvey" data-harvey="auto">Calcular mi seguro de coche</a>` (valores: `auto`, `hogar`, `vida`, `salud`, `pyme`).
+- Cualquier botón de la web puede abrir Harvey en un ramo concreto: `<a href="#harvey" data-harvey="auto">Calcular mi seguro de coche</a>` (valores: `auto`, `hogar`, `vida`, `salud`, `decesos`, `pyme`).
+- Para ocultar un ramo que no trabajes, añade en la configuración `ramos: ["auto", "hogar", "vida", "salud", "pyme"]` (sin el que sobre).
+- **Origen de cada lead:** Harvey anota de dónde viene el visitante (`Origen: instagram / social / navidad`). Pon enlaces con UTM en cada red para saber cuál trae clientes: `https://www.segurosjbrasal.es/?utm_source=instagram&utm_medium=social&utm_campaign=navidad` (cambia `instagram` por `facebook`, `tiktok`, `linkedin`, `google`, `whatsapp`…). Si no hay UTM, usa la web de procedencia o «directo».
 - Cada lead dispara el evento `harvey:lead` en `document`, útil para Google Analytics o un CRM.
 - Página de prueba: `harvey/demo.html`.
 
@@ -65,6 +67,7 @@ Pega esto antes de `</body>` en `index.html`:
 - **Hogar:** tipo de vivienda, m², régimen (propietario o inquilino), hipoteca y valor del contenido.
 - **Vida:** edad, capital, motivo (hipoteca o familia) y si fuma.
 - **Salud:** número de asegurados y edades, con o sin copago, y si tiene preexistencias.
+- **Decesos:** a quién asegurar (también a los padres), edades y si ya tiene una póliza.
 - **PYME / autónomo:** actividad, facturación aproximada, número de empleados, local y vehículos.
 
 ## 4. Objeciones frecuentes

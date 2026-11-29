@@ -8,6 +8,13 @@
  * Configuración opcional antes de cargar el script:
  *   window.HARVEY_CONFIG = { whatsapp: "34626985295", multicompania: false };
  *
+ * ramos: lista de ramos que se ofrecen, en orden. Por defecto todos:
+ *   ["auto", "hogar", "vida", "salud", "decesos", "pyme"]. Quita los que no trabajes.
+ *
+ * Cada lead incluye su ORIGEN (utm_source/utm_medium/utm_campaign o la web de la que viene),
+ * para saber qué red social o campaña trae clientes. Usa enlaces con UTM en tus publicaciones, p. ej.:
+ *   https://www.segurosjbrasal.es/?utm_source=instagram&utm_medium=social&utm_campaign=navidad
+ *
  * multicompania: true  -> textos de "comparamos varias compañías" (solo si eres agente vinculado).
  *                false -> textos neutros, válidos para agente exclusivo (valor por defecto, más seguro).
  */
@@ -25,7 +32,8 @@
       web: "https://www.segurosjbrasal.es",
       multicompania: false, // ver comentario superior: activar solo si eres agente vinculado
       email: "julio@segurosjbrasal.es",
-      abrirTrasSegundos: 0 // 0 = no se abre solo
+      abrirTrasSegundos: 0, // 0 = no se abre solo
+      ramos: ["auto", "hogar", "vida", "salud", "decesos", "pyme"]
     },
     window.HARVEY_CONFIG || {}
   );
@@ -76,6 +84,16 @@
         { id: "edades", texto: "¿Edades de los asegurados? (aprox.)" }
       ]
     },
+    decesos: {
+      etiqueta: "🕊️ Decesos",
+      gancho:
+        "El seguro de decesos evita a tu familia gastos y gestiones en el peor momento: servicio funerario, trámites y, según la póliza, asistencia en viaje, testamento online u orientación jurídica. Lo tiene casi la mitad de los españoles y se puede asegurar a toda la familia en una sola póliza.",
+      preguntas: [
+        { id: "asegurados", texto: "¿A quién quieres asegurar?", opciones: ["Solo a mí", "Pareja", "Familia con hijos", "A mis padres"] },
+        { id: "edades", texto: "¿Edades de los asegurados? (aprox.)" },
+        { id: "actual", texto: "¿Tienes ya un seguro de decesos?", opciones: ["No", "Sí, quiero revisarlo", "No lo sé"] }
+      ]
+    },
     pyme: {
       etiqueta: "💼 PYME / Autónomo",
       gancho:
@@ -87,6 +105,28 @@
       ]
     }
   };
+
+  // Solo se ofrecen los ramos indicados en CFG.ramos (en ese orden)
+  var ORDEN = (CFG.ramos || Object.keys(RAMOS)).filter(function (k) { return RAMOS[k]; });
+
+  // ---------- Origen del visitante (qué red o campaña lo trae) ----------
+  function origenVisita() {
+    var o = null;
+    try { o = JSON.parse(sessionStorage.getItem("harvey_origen") || "null"); } catch (e) {}
+    if (o) return o;
+    var q = new URLSearchParams(location.search), ref = "";
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
+    if (ref === location.hostname) ref = "";
+    o = {
+      fuente: q.get("utm_source") || (q.get("fbclid") ? "facebook/instagram" : "") || (q.get("gclid") ? "google ads" : "") || ref || "directo",
+      medio: q.get("utm_medium") || "",
+      campana: q.get("utm_campaign") || "",
+      entrada: location.pathname
+    };
+    try { sessionStorage.setItem("harvey_origen", JSON.stringify(o)); } catch (e) {}
+    return o;
+  }
+  var ORIGEN = origenVisita();
 
   // ---------- Respuestas a objeciones / FAQ ----------
   var FAQ = [
@@ -256,13 +296,14 @@
     }
   }
   function opcionesRamo() {
-    return Object.keys(RAMOS).map(function (k) { return { etiqueta: RAMOS[k].etiqueta, valor: "ramo:" + k }; })
+    return ORDEN.map(function (k) { return { etiqueta: RAMOS[k].etiqueta, valor: "ramo:" + k }; })
       .concat([{ etiqueta: "💬 Tengo una duda", valor: "duda" }]);
   }
   function detectarRamo(t) {
     var n = norm(t);
     if (/coche|auto|moto|vehicul|furgo|carnet/.test(n)) return "auto";
     if (/hogar|casa|piso|vivienda|chalet|alquiler|comunidad/.test(n)) return "hogar";
+    if (/deceso|entierro|funera|sepelio|esquela/.test(n)) return "decesos";
     if (/vida|fallec|hipoteca/.test(n)) return "vida";
     if (/salud|medic|dental|hospital|sanitas|adeslas|privado/.test(n)) return "salud";
     if (/pyme|empresa|autonom|negocio|local|comercio|responsabilidad|flota/.test(n)) return "pyme";
@@ -289,7 +330,7 @@
       case "ramo": {
         if (t === "duda") { estado.paso = "duda"; guardar(); return bot("Claro, cuéntame tu duda y te respondo."); }
         var r = t.indexOf("ramo:") === 0 ? t.slice(5) : detectarRamo(t);
-        if (r && RAMOS[r]) return elegirRamo(r);
+        if (r && RAMOS[r] && ORDEN.indexOf(r) !== -1) return elegirRamo(r);
         var f = buscarFAQ(t);
         if (f) bot(f);
         return bot("¿Sobre qué tipo de seguro te puedo ayudar?", opcionesRamo());
@@ -298,7 +339,7 @@
         var resp = buscarFAQ(t);
         var r2 = detectarRamo(t);
         bot(resp || "Buena pregunta. Para darte una respuesta exacta lo mejor es que lo vea uno de nuestros agentes, pero antes te puedo preparar un presupuesto sin compromiso.");
-        if (r2) return elegirRamo(r2);
+        if (r2 && ORDEN.indexOf(r2) !== -1) return elegirRamo(r2);
         estado.paso = "ramo"; guardar();
         return bot("¿Qué te gustaría asegurar?", opcionesRamo());
       }
@@ -377,6 +418,7 @@
     if (d.nombre) lineas.push("Nombre: " + d.nombre);
     if (d.contacto) lineas.push("Contacto: " + d.contacto);
     if (d.rgpd) lineas.push("Consentimiento RGPD: " + d.rgpd);
+    lineas.push("Origen: " + [ORIGEN.fuente, ORIGEN.medio, ORIGEN.campana].filter(Boolean).join(" / "));
     return lineas.join("\n");
   }
   function cerrarVenta() {
@@ -404,7 +446,7 @@
   }
   function guardarLead() {
     // Gancho para integrar con un CRM o formulario (HubSpot, Google Sheets, Formspree…)
-    var lead = { fecha: new Date().toISOString(), ramo: estado.ramo, datos: estado.datos, pagina: location.href };
+    var lead = { fecha: new Date().toISOString(), ramo: estado.ramo, datos: estado.datos, pagina: location.href, origen: ORIGEN };
     try { document.dispatchEvent(new CustomEvent("harvey:lead", { detail: lead })); } catch (e) {}
     if (CFG.webhook) {
       try { fetch(CFG.webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) }); } catch (e) {}
