@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harvey · JBRASAL Seguros</title>
+<style>
+  body{margin:0;background:#0f0f0f;color:#eee;font:16px/1.6 Georgia,serif;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+  h1{color:#e6c35c;font-weight:400;font-size:2.4rem;margin:0}
+  h1 span{color:#bbb}
+  p{color:#aaa;max-width:520px;margin:16px auto}
+  .ramos{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+  .ramos a{border:1px solid #c9a227;color:#e6c35c;text-decoration:none;padding:8px 16px;border-radius:999px;font-family:system-ui,sans-serif;font-size:14px}
+  .ramos a:hover{background:#c9a227;color:#111}
+</style>
+</head>
+<body>
+  <main>
+    <h1>JBRASAL <span>Seguros</span></h1>
+    <p>Página de prueba de Harvey, el asistente de ventas. Pulsa el botón dorado de abajo a la derecha o elige un seguro:</p>
+    <div class="ramos">
+      <a href="#harvey" data-harvey="auto">Coche</a>
+      <a href="#harvey" data-harvey="hogar">Hogar</a>
+      <a href="#harvey" data-harvey="vida">Vida</a>
+      <a href="#harvey" data-harvey="salud">Salud</a>
+      <a href="#harvey" data-harvey="pyme">PYME / Autónomo</a>
+    </div>
+  </main>
+  <script>
+    window.HARVEY_CONFIG = {
+      whatsapp: "",                       // p. ej. "34600123456"
+      email: "julio@segurosjbrasal.es",
+      abrirTrasSegundos: 8
+    };
+  </script>
+  <script src="harvey.js" defer></script>
+</body>
+</html>
