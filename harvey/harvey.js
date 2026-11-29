@@ -1,12 +1,15 @@
 /*
- * Harvey — Agente de ventas de JBRASAL Seguros
+ * Harvey — Asistente comercial de Seguros JBrasal
  * Widget de chat autónomo (sin dependencias ni claves de API).
  * Cualifica al visitante por ramo, recoge sus datos de contacto
  * y le pasa el lead al agente por WhatsApp o email.
  *
  * Uso:  <script src="harvey/harvey.js" defer></script>
  * Configuración opcional antes de cargar el script:
- *   window.HARVEY_CONFIG = { whatsapp: "34600000000", email: "julio@segurosjbrasal.es" };
+ *   window.HARVEY_CONFIG = { whatsapp: "34626985295", multicompania: false };
+ *
+ * multicompania: true  -> textos de "comparamos varias compañías" (solo si eres agente vinculado).
+ *                false -> textos neutros, válidos para agente exclusivo (valor por defecto, más seguro).
  */
 (function () {
   "use strict";
@@ -14,21 +17,29 @@
   var CFG = Object.assign(
     {
       nombre: "Harvey",
-      agencia: "JBRASAL Seguros",
+      agencia: "Seguros JBrasal",
+      titular: "Julio Brasal Fernández",
       localidad: "Bargas, Toledo",
-      whatsapp: "", // formato internacional sin "+", p. ej. 34600123456 — PENDIENTE DE CONFIGURAR
+      whatsapp: "34626985295", // formato internacional sin "+". Comprobar que este número tiene WhatsApp
+      telefono: "626 985 295",
+      web: "https://www.segurosjbrasal.es",
+      multicompania: false, // ver comentario superior: activar solo si eres agente vinculado
       email: "julio@segurosjbrasal.es",
       abrirTrasSegundos: 0 // 0 = no se abre solo
     },
     window.HARVEY_CONFIG || {}
   );
 
+  // Devuelve el texto multicompañía (agente vinculado) o el neutro (agente exclusivo)
+  function mc(multi, neutro) { return CFG.multicompania ? multi : neutro; }
+
   // ---------- Conocimiento comercial por ramo ----------
   var RAMOS = {
     auto: {
       etiqueta: "🚗 Coche / moto",
       gancho:
-        "Comparamos tu seguro de coche entre varias compañías para que no pagues de más. Muchos clientes ahorran en la renovación sin perder coberturas.",
+        mc("Comparamos tu seguro de coche entre varias compañías para que no pagues de más. Muchos clientes ahorran en la renovación sin perder coberturas.",
+           "Revisamos tu seguro de coche para que tengas las coberturas que de verdad necesitas al mejor precio posible, con un agente cercano que te atiende en persona."),
       preguntas: [
         { id: "vehiculo", texto: "¿Qué vehículo es? (marca, modelo y año aprox.)" },
         { id: "cobertura", texto: "¿Qué cobertura buscas?", opciones: ["Terceros", "Terceros ampliado", "Todo riesgo con franquicia", "Todo riesgo", "No lo sé, aconséjame"] },
@@ -79,11 +90,13 @@
 
   // ---------- Respuestas a objeciones / FAQ ----------
   var FAQ = [
-    { claves: ["caro", "precio", "cuesta", "barato", "pagar menos", "ahorrar"], respuesta: "Entiendo, el precio importa. Como agencia comparamos varias compañías y buscamos la mejor relación precio-cobertura para ti. El estudio es gratis y sin compromiso." },
-    { claves: ["ya tengo", "tengo seguro", "estoy con"], respuesta: "¡Perfecto! Precisamente revisar lo que ya tienes es donde más se ahorra. Te comparamos tu póliza actual con otras opciones antes de la renovación, sin compromiso." },
+    { claves: ["caro", "precio", "cuesta", "barato", "pagar menos", "ahorrar"], respuesta: mc("Entiendo, el precio importa. Comparamos varias compañías y buscamos la mejor relación precio-cobertura para ti. El estudio es gratis y sin compromiso.",
+                                                                                     "Entiendo, el precio importa. Ajustamos las coberturas a lo que necesitas para que no pagues por lo que no usas. El presupuesto es gratis y sin compromiso.") },
+    { claves: ["ya tengo", "tengo seguro", "estoy con"], respuesta: "¡Perfecto! Precisamente revisar lo que ya tienes es donde más se ahorra. Revisamos tu póliza actual y te preparamos una propuesta antes de la renovación, sin compromiso." },
     { claves: ["permanencia", "compromiso", "cancelar", "baja"], respuesta: "Los seguros suelen ser anuales. Para cambiar basta con comunicarlo a tu compañía actual con al menos 1 mes de antelación al vencimiento. Nosotros te ayudamos con el trámite." },
     { claves: ["siniestro", "parte", "accidente", "golpe"], respuesta: "Si tienes un siniestro, te acompañamos en todo el proceso con la compañía. Ese es uno de los grandes valores de tener un agente cercano." },
     { claves: ["donde", "dónde", "oficina", "dirección", "bargas", "toledo"], respuesta: "Estamos en " + CFG.localidad + ". Atendemos en persona, por teléfono y por WhatsApp." },
+    { claves: ["telefono", "teléfono", "llamar", "numero", "número"], respuesta: "Puedes llamarnos al " + CFG.telefono + " o escribirnos a " + CFG.email + ". Si prefieres, te preparo la solicitud aquí mismo." },
     { claves: ["horario", "hora", "abierto"], respuesta: "Puedes escribirme cuando quieras. Un agente te responderá en horario laboral, normalmente el mismo día." },
     { claves: ["pensar", "luego", "más tarde", "otro día"], respuesta: "Claro, sin prisa. Si me dejas tu contacto te enviamos el estudio y lo miras con calma. Sin llamadas insistentes, prometido." }
   ];
@@ -142,7 +155,7 @@
     '<div class="hv-head"><div class="hv-av">H</div><div><b>' + CFG.nombre + "</b><small>Asistente de " + CFG.agencia + ' · en línea</small></div><button class="hv-x" aria-label="Cerrar">×</button></div>' +
     '<div class="hv-body" aria-live="polite"></div>' +
     '<form class="hv-foot"><input class="hv-in" placeholder="Escribe tu mensaje…" aria-label="Mensaje" autocomplete="off"><button class="hv-send" type="submit">Enviar</button></form>' +
-    '<div class="hv-legal">Tus datos solo se usan para preparar tu presupuesto (RGPD). Responsable: ' + CFG.agencia + ".</div>";
+    '<div class="hv-legal">Tus datos solo se usan para preparar tu presupuesto (RGPD). Responsable: ' + CFG.agencia + " (" + CFG.titular + ").</div>";
 
   document.body.appendChild(btn);
   document.body.appendChild(win);
@@ -234,7 +247,8 @@
   function arrancar() {
     if (estado.paso === "inicio") {
       bot("¡Hola! Soy " + CFG.nombre + ", el asistente de " + CFG.agencia + " 👋");
-      bot("Te ayudo a encontrar el seguro que necesitas al mejor precio, comparando varias compañías. ¿Qué te gustaría asegurar?", opcionesRamo());
+      bot(mc("Te ayudo a encontrar el seguro que necesitas al mejor precio, comparando varias compañías. ¿Qué te gustaría asegurar?",
+             "Te ayudo a encontrar el seguro que necesitas y a preparar tu presupuesto sin compromiso. ¿Qué te gustaría asegurar?"), opcionesRamo());
       estado.paso = "ramo"; guardar();
     } else {
       bot("¡Hola de nuevo! Seguimos donde lo dejamos.");
@@ -292,7 +306,9 @@
         var q = RAMOS[estado.ramo].preguntas[estado.idx];
         if (!desdeBoton) {
           var obj = buscarFAQ(t);
-          if (obj && !q.opciones) bot(obj);
+          // Si el cliente pregunta algo en vez de responder, se le contesta y se repite la pregunta
+          if (obj && (q.opciones || /\?\s*$/.test(t))) { bot(obj); return bot(q.texto, q.opciones); }
+          if (obj) bot(obj);
         }
         estado.datos[q.id] = t;
         estado.idx++;
@@ -341,7 +357,8 @@
     var ps = RAMOS[estado.ramo].preguntas;
     if (estado.idx < ps.length) return bot(ps[estado.idx].texto, ps[estado.idx].opciones);
     estado.paso = "contacto_nombre"; guardar();
-    bot("¡Genial, ya casi está! Con esto podemos buscarte las mejores opciones del mercado.");
+    bot(mc("¡Genial, ya casi está! Con esto podemos buscarte las mejores opciones del mercado.",
+           "¡Genial, ya casi está! Con esto podemos prepararte una propuesta a tu medida."));
     return bot("¿Cómo te llamas?");
   }
   function repetirPaso() {
@@ -369,7 +386,7 @@
     var ops = [];
     if (CFG.whatsapp) ops.push({ etiqueta: "📲 Enviar por WhatsApp", valor: "enviar_wa" });
     if (CFG.email) ops.push({ etiqueta: "✉️ Enviar por email", valor: "enviar_mail" });
-    return bot("Envíanos tu solicitud con un clic y un agente te preparará el estudio comparativo, normalmente el mismo día laborable.", ops);
+    return bot("Envíanos tu solicitud con un clic y un agente te preparará " + mc("el estudio comparativo", "tu presupuesto") + ", normalmente el mismo día laborable.", ops);
   }
   function derivar(directo) {
     var txt = directo ? "Hola, me gustaría hablar con un agente de " + CFG.agencia + "." : resumen();

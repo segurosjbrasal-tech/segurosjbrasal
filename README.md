@@ -1,6 +1,6 @@
 # segurosjbrasal
 
-Web y herramientas comerciales de **JBRASAL Seguros** (Bargas, Toledo).
+Web y herramientas comerciales de **Seguros JBrasal** (Bargas, Toledo), agente de seguros. Titular: Julio Brasal Fernández.
 
 - `seguros-landing.pdf`: diseño de la landing.
 - `harvey/`: **Harvey**, el agente de ventas.
