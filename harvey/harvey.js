@@ -130,6 +130,8 @@
 
   // ---------- Respuestas a objeciones / FAQ ----------
   var FAQ = [
+    { claves: ["patinete", "vmp"], respuesta: "Desde 2026 el patinete eléctrico necesita seguro obligatorio de responsabilidad civil y estar registrado en la DGT. Te lo dejamos asegurado rápido y te explicamos el registro. Dime la marca y el modelo y te preparo el precio." },
+    { claves: ["impago", "inquilino", "alquilado", "alquilo"], respuesta: "Si alquilas tu vivienda, el seguro de impago te cubre meses de renta, el abogado y los desperfectos. Desde la reforma de 2026 lo contrata el propietario. Te preparo un presupuesto junto con el seguro de la vivienda, sin compromiso." },
     { claves: ["caro", "precio", "cuesta", "barato", "pagar menos", "ahorrar"], respuesta: mc("Entiendo, el precio importa. Comparamos varias compañías y buscamos la mejor relación precio-cobertura para ti. El estudio es gratis y sin compromiso.",
                                                                                      "Entiendo, el precio importa. Ajustamos las coberturas a lo que necesitas para que no pagues por lo que no usas. El presupuesto es gratis y sin compromiso.") },
     { claves: ["ya tengo", "tengo seguro", "estoy con"], respuesta: "¡Perfecto! Precisamente revisar lo que ya tienes es donde más se ahorra. Revisamos tu póliza actual y te preparamos una propuesta antes de la renovación, sin compromiso." },
@@ -301,7 +303,7 @@
   }
   function detectarRamo(t) {
     var n = norm(t);
-    if (/coche|auto|moto|vehicul|furgo|carnet/.test(n)) return "auto";
+    if (/coche|auto|moto|vehicul|furgo|carnet|patinete/.test(n)) return "auto";
     if (/hogar|casa|piso|vivienda|chalet|alquiler|comunidad/.test(n)) return "hogar";
     if (/deceso|entierro|funera|sepelio|esquela/.test(n)) return "decesos";
     if (/vida|fallec|hipoteca/.test(n)) return "vida";
@@ -330,8 +332,8 @@
       case "ramo": {
         if (t === "duda") { estado.paso = "duda"; guardar(); return bot("Claro, cuéntame tu duda y te respondo."); }
         var r = t.indexOf("ramo:") === 0 ? t.slice(5) : detectarRamo(t);
-        if (r && RAMOS[r] && ORDEN.indexOf(r) !== -1) return elegirRamo(r);
-        var f = buscarFAQ(t);
+        var f = t.indexOf("ramo:") === 0 ? null : buscarFAQ(t);
+        if (r && RAMOS[r] && ORDEN.indexOf(r) !== -1) { if (f) bot(f); return elegirRamo(r); }
         if (f) bot(f);
         return bot("¿Sobre qué tipo de seguro te puedo ayudar?", opcionesRamo());
       }
