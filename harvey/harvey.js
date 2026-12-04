@@ -342,7 +342,7 @@
   function procesar(t, desdeBoton) {
     var n = norm(t);
     if (n === "reiniciar" || n === "empezar de nuevo") return reiniciar();
-    if (/whatsapp|hablar con (un|una)? ?(agente|persona|humano)|llamad/.test(n) && estado.paso !== "contacto_tel") {
+    if (/whatsapp|hablar con (un|una)? ?(agente|persona|humano)|llamad/.test(n) && estado.paso !== "contacto_tel" && estado.paso !== "hora") {
       return derivar(true);
     }
 
@@ -386,11 +386,13 @@
         var esMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
         if (!esTel && !esMail) return bot("Mmm, no me parece un teléfono o email válido. ¿Me lo puedes repetir? (p. ej. 600 123 456)");
         estado.datos.contacto = t;
-        estado.paso = "consentimiento"; guardar();
-        return bot("Último paso: ¿aceptas que " + CFG.agencia + " use estos datos únicamente para contactarte con tu presupuesto?", [
-          { etiqueta: "Sí, acepto", valor: "acepto" },
-          { etiqueta: "No", valor: "no_acepto" }
-        ]);
+        if (esTel) return preguntarHora();
+        return pedirConsentimiento();
+      }
+      case "hora": {
+        var horas = { hora_m: "Por la mañana", hora_t: "Por la tarde", hora_x: "Me da igual" };
+        estado.datos.hora = horas[t] || (/tarde/.test(n) ? "Por la tarde" : /manana/.test(n) ? "Por la mañana" : t);
+        return pedirConsentimiento();
       }
       case "consentimiento":
         if (t === "acepto" || /^(si|sí|vale|ok|acepto)/.test(n)) { estado.datos.rgpd = "sí"; return ofrecerExtra(); }
@@ -426,7 +428,24 @@
            "¡Genial, ya casi está! Con esto podemos prepararte una propuesta a tu medida."));
     return bot("¿Cómo te llamas?");
   }
+  // Pregunta la franja preferida para llamar: el agente acierta a la primera y se pierden menos leads
+  function preguntarHora() {
+    estado.paso = "hora"; guardar();
+    return bot("¿Cuándo te viene mejor que te llamemos?", [
+      { etiqueta: "🌅 Por la mañana", valor: "hora_m" },
+      { etiqueta: "🌇 Por la tarde", valor: "hora_t" },
+      { etiqueta: "Me da igual", valor: "hora_x" }
+    ]);
+  }
+  function pedirConsentimiento() {
+    estado.paso = "consentimiento"; guardar();
+    return bot("Último paso: ¿aceptas que " + CFG.agencia + " use estos datos únicamente para contactarte con tu presupuesto?", [
+      { etiqueta: "Sí, acepto", valor: "acepto" },
+      { etiqueta: "No", valor: "no_acepto" }
+    ]);
+  }
   function repetirPaso() {
+    if (estado.paso === "hora") return preguntarHora();
     if (estado.paso === "ramo") return bot("¿Qué te gustaría asegurar?", opcionesRamo());
     if (estado.paso === "preguntas") return siguientePregunta();
     if (estado.paso === "contacto_nombre") return bot("¿Cómo te llamas?");
@@ -442,6 +461,7 @@
     if (r) r.preguntas.forEach(function (q) { if (d[q.id]) lineas.push("• " + q.texto.replace(/\?.*$/, "?").replace(/^¿/, "") + " " + d[q.id]); });
     if (d.nombre) lineas.push("Nombre: " + d.nombre);
     if (d.contacto) lineas.push("Contacto: " + d.contacto);
+    if (d.hora) lineas.push("Mejor hora para llamar: " + d.hora);
     if (d.tambien) lineas.push("También quiere revisar: " + d.tambien);
     if (d.rgpd) lineas.push("Consentimiento RGPD: " + d.rgpd);
     lineas.push("Origen: " + [ORIGEN.fuente, ORIGEN.medio, ORIGEN.campana].filter(Boolean).join(" / "));
