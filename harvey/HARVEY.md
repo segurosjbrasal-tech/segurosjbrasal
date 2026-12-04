@@ -70,6 +70,8 @@ Pega esto antes de `</body>` en `index.html`:
 - **Decesos:** a quién asegurar (también a los padres), edades y si ya tiene una póliza.
 - **PYME / autónomo:** actividad, facturación aproximada, número de empleados, local y vehículos.
 
+Si el cliente deja un teléfono, Harvey le pregunta si prefiere que le llamen por la mañana o por la tarde. La respuesta llega en la solicitud como «Mejor hora para llamar», para acertar con la primera llamada.
+
 ## 4. Objeciones frecuentes
 
 | Objeción | Respuesta de Harvey |
