@@ -33,7 +33,12 @@
       multicompania: false, // ver comentario superior: activar solo si eres agente vinculado
       email: "julio@segurosjbrasal.es",
       abrirTrasSegundos: 0, // 0 = no se abre solo
-      ramos: ["auto", "hogar", "vida", "salud", "decesos", "pyme"]
+      ramos: ["auto", "hogar", "vida", "salud", "decesos", "pyme"],
+      // Promociones de temporada: se muestran al abrir el chat entre las fechas "MM-DD" indicadas
+      promos: [
+        { desde: "12-01", hasta: "12-31", ramo: "vida", boton: "💰 Pagar menos en la Renta (PPA)",
+          texto: "🎄 Hasta el 31 de diciembre: lo que ahorres para tu jubilación en un PPA resta en tu Renta. ¿Te calculo cuánto te ahorrarías?" }
+      ]
     },
     window.HARVEY_CONFIG || {}
   );
@@ -290,6 +295,8 @@
   function arrancar() {
     if (estado.paso === "inicio") {
       bot("¡Hola! Soy " + CFG.nombre + ", el asistente de " + CFG.agencia + " 👋");
+      var pr = promoActiva();
+      if (pr) bot(pr.texto);
       bot(mc("Te ayudo a encontrar el seguro que necesitas al mejor precio, comparando varias compañías. ¿Qué te gustaría asegurar?",
              "Te ayudo a encontrar el seguro que necesitas y a preparar tu presupuesto sin compromiso. ¿Qué te gustaría asegurar?"), opcionesRamo());
       estado.paso = "ramo"; guardar();
@@ -298,9 +305,19 @@
       repetirPaso();
     }
   }
+  function promoActiva() {
+    var h = new Date(), md = ("0" + (h.getMonth() + 1)).slice(-2) + "-" + ("0" + h.getDate()).slice(-2);
+    var ps = CFG.promos || [];
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i], dentro = p.desde <= p.hasta ? (md >= p.desde && md <= p.hasta) : (md >= p.desde || md <= p.hasta);
+      if (dentro && RAMOS[p.ramo] && ORDEN.indexOf(p.ramo) !== -1) return p;
+    }
+    return null;
+  }
   function opcionesRamo() {
-    return ORDEN.map(function (k) { return { etiqueta: RAMOS[k].etiqueta, valor: "ramo:" + k }; })
-      .concat([{ etiqueta: "💬 Tengo una duda", valor: "duda" }]);
+    var pr = promoActiva();
+    return (pr ? [{ etiqueta: pr.boton, valor: "ramo:" + pr.ramo }] : []).concat(ORDEN.map(function (k) { return { etiqueta: RAMOS[k].etiqueta, valor: "ramo:" + k }; })
+      .concat([{ etiqueta: "💬 Tengo una duda", valor: "duda" }]));
   }
   function detectarRamo(t) {
     var n = norm(t);
