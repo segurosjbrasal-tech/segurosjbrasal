@@ -71,7 +71,7 @@
       preguntas: [
         { id: "edad", texto: "¿Qué edad tienes?" },
         { id: "capital", texto: "¿Qué capital te gustaría asegurar?", opciones: ["50.000 €", "100.000 €", "150.000 € o más", "Aconséjame"] },
-        { id: "motivo", texto: "¿Para qué lo necesitas?", opciones: ["Hipoteca", "Proteger a mi familia", "Revisar el que tengo"] }
+        { id: "motivo", texto: "¿Para qué lo necesitas?", opciones: ["Hipoteca", "Proteger a mi familia", "Ahorrar y pagar menos IRPF (PPA)", "Revisar el que tengo"] }
       ]
     },
     salud: {
@@ -130,6 +130,7 @@
 
   // ---------- Respuestas a objeciones / FAQ ----------
   var FAQ = [
+    { claves: ["pension", "jubila", "ppa", "irpf", "desgrav", "la renta", "hacienda"], respuesta: "Lo que aportes antes del 31 de diciembre a un Plan de Previsión Asegurado (PPA) resta de tu base del IRPF: hasta 1.500 € al año, y bastante más si eres autónomo. Ahorras para tu jubilación y pagas menos en la Renta. Te calculamos sin compromiso cuánto te ahorrarías." },
     { claves: ["patinete", "vmp"], respuesta: "Desde 2026 el patinete eléctrico necesita seguro obligatorio de responsabilidad civil y estar registrado en la DGT. Te lo dejamos asegurado rápido y te explicamos el registro. Dime la marca y el modelo y te preparo el precio." },
     { claves: ["impago", "inquilino", "alquilado", "alquilo"], respuesta: "Si alquilas tu vivienda, el seguro de impago te cubre meses de renta, el abogado y los desperfectos. Desde la reforma de 2026 lo contrata el propietario. Te preparo un presupuesto junto con el seguro de la vivienda, sin compromiso." },
     { claves: ["caro", "precio", "cuesta", "barato", "pagar menos", "ahorrar"], respuesta: mc("Entiendo, el precio importa. Comparamos varias compañías y buscamos la mejor relación precio-cobertura para ti. El estudio es gratis y sin compromiso.",
@@ -306,7 +307,7 @@
     if (/coche|auto|moto|vehicul|furgo|carnet|patinete/.test(n)) return "auto";
     if (/hogar|casa|piso|vivienda|chalet|alquiler|comunidad/.test(n)) return "hogar";
     if (/deceso|entierro|funera|sepelio|esquela/.test(n)) return "decesos";
-    if (/vida|fallec|hipoteca/.test(n)) return "vida";
+    if (/vida|fallec|hipoteca|pension|jubila|ppa|irpf|desgrav/.test(n)) return "vida";
     if (/salud|medic|dental|hospital|sanitas|adeslas|privado/.test(n)) return "salud";
     if (/pyme|empresa|autonom|negocio|local|comercio|responsabilidad|flota/.test(n)) return "pyme";
     return null;
