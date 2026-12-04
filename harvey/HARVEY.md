@@ -108,3 +108,18 @@ Pega esto antes de `</body>` en `index.html`:
 - Entregar la **nota informativa previa (IPID)** antes de la contratación, como exige la normativa de distribución de seguros (IDD).
 - No enviar publicidad por email o WhatsApp sin consentimiento previo (art. 21 LSSI-CE). El formulario del widget solo sirve para contestar a quien pide presupuesto.
 - Si el cliente pide hablar con una persona, Harvey lo pasa de inmediato con un agente.
+
+## Promociones de temporada
+
+Con la opción `promos` Harvey muestra un mensaje y un botón extra al abrir el chat entre dos fechas (formato `MM-DD`). Ejemplo:
+
+```js
+window.HARVEY_CONFIG = {
+  promos: [
+    { desde: "12-01", hasta: "12-31", ramo: "vida", boton: "💰 Pagar menos en la Renta (PPA)",
+      texto: "Hasta el 31 de diciembre: lo que ahorres en un PPA resta en tu Renta." }
+  ]
+};
+```
+
+Por defecto viene la promoción del PPA en diciembre. Para quitarla: `promos: []`.
