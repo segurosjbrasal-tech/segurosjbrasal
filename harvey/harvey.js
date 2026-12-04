@@ -376,9 +376,13 @@
         ]);
       }
       case "consentimiento":
-        if (t === "acepto" || /^(si|sí|vale|ok|acepto)/.test(n)) { estado.datos.rgpd = "sí"; return cerrarVenta(); }
+        if (t === "acepto" || /^(si|sí|vale|ok|acepto)/.test(n)) { estado.datos.rgpd = "sí"; return ofrecerExtra(); }
         estado.paso = "fin"; guardar();
         return bot("Sin problema, no guardaremos tus datos. Si cambias de idea, escríbeme cuando quieras. ¡Gracias por tu visita!", [{ etiqueta: "Empezar de nuevo", valor: "reiniciar" }]);
+      case "extra":
+        if (t.indexOf("extra:") === 0 && RAMOS[t.slice(6)]) estado.datos.tambien = RAMOS[t.slice(6)].etiqueta.replace(/^\S+\s/, "");
+        else if (!/^(no|nada)/.test(n) && t !== "extra_no") { var rx = detectarRamo(t); if (rx && RAMOS[rx]) estado.datos.tambien = RAMOS[rx].etiqueta.replace(/^\S+\s/, ""); }
+        return cerrarVenta();
       case "fin":
         if (t === "enviar_wa") return derivar(false);
         if (t === "enviar_mail") return enviarMail();
@@ -410,6 +414,7 @@
     if (estado.paso === "preguntas") return siguientePregunta();
     if (estado.paso === "contacto_nombre") return bot("¿Cómo te llamas?");
     if (estado.paso === "contacto_tel") return bot("¿En qué teléfono o email te enviamos el presupuesto?");
+    if (estado.paso === "extra") return ofrecerExtra();
     if (estado.paso === "consentimiento") return bot("¿Aceptas que " + CFG.agencia + " use tus datos únicamente para contactarte con tu presupuesto?", [{ etiqueta: "Sí, acepto", valor: "acepto" }, { etiqueta: "No", valor: "no_acepto" }]);
     return bot("¿En qué más te puedo ayudar?", [{ etiqueta: "Nuevo presupuesto", valor: "reiniciar" }]);
   }
@@ -420,9 +425,21 @@
     if (r) r.preguntas.forEach(function (q) { if (d[q.id]) lineas.push("• " + q.texto.replace(/\?.*$/, "?").replace(/^¿/, "") + " " + d[q.id]); });
     if (d.nombre) lineas.push("Nombre: " + d.nombre);
     if (d.contacto) lineas.push("Contacto: " + d.contacto);
+    if (d.tambien) lineas.push("También quiere revisar: " + d.tambien);
     if (d.rgpd) lineas.push("Consentimiento RGPD: " + d.rgpd);
     lineas.push("Origen: " + [ORIGEN.fuente, ORIGEN.medio, ORIGEN.campana].filter(Boolean).join(" / "));
     return lineas.join("\n");
+  }
+  // Venta cruzada: antes de cerrar, ofrece revisar un segundo seguro relacionado
+  var CRUZADA = { auto: "hogar", hogar: "vida", vida: "decesos", salud: "vida", decesos: "hogar", pyme: "salud" };
+  function ofrecerExtra() {
+    var s = CRUZADA[estado.ramo];
+    if (!s || !RAMOS[s] || ORDEN.indexOf(s) === -1) return cerrarVenta();
+    estado.paso = "extra"; guardar();
+    return bot("Una cosa más: muchos clientes ahorran juntando seguros en la misma agencia. ¿Quieres que te revisemos también el de " + RAMOS[s].etiqueta.replace(/^\S+\s/, "").toLowerCase() + "?", [
+      { etiqueta: "Sí, revísalo también", valor: "extra:" + s },
+      { etiqueta: "No, gracias", valor: "extra_no" }
+    ]);
   }
   function cerrarVenta() {
     estado.paso = "fin"; guardar();
